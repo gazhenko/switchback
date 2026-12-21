@@ -8,5 +8,7 @@
   { "date": "2026-12-20", "text": "Bonsai 2.5 became the daily model. Tuning round 2 raised its 128K decode from 29.7 to 54.2 tok/s." },
   { "date": "2026-12-21", "text": "The round-2 rerun scored 55, 3.5 points above round 1 with the same weights, which puts run-to-run noise at about 3 points." },
   { "date": "2026-12-21", "text": "Round 3 added a CUDA replay kernel that puts all 128K of context on the GPU: 74.9 tok/s at 128K. Its rerun scored 54.5." },
-  { "date": "2026-12-21", "text": "This site went live." }
+  { "date": "2026-12-21", "text": "This site went live." },
+  { "date": "2026-12-21", "text": "Standings now fold each model's rounds under its best run." },
+  { "date": "2026-12-21", "text": "Round 4 sped up checkpoint restores and the flash-attention kernel: time to first token went from 267 to 104 ms, and decode at 128K reached 80.1 tok/s. Its rerun scored 52.5, within noise of rounds 2 and 3." }
 ]
