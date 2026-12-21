@@ -84,8 +84,9 @@
   }
 
   function goToRun(id) {
-    const row = document.getElementById(`run-${id}`);
+    let row = document.getElementById(`run-${id}`);
     if (!row) return;
+    if (row.hidden) { open.add(row.dataset.model); renderResults(); row = document.getElementById(`run-${id}`); }
     row.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
     row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
     history.replaceState(null, "", `#run-${id}`);
@@ -138,8 +139,12 @@
       if (!g) groups.push((g = { model: r.model, m: r.m, runs: [] }));
       g.runs.push(r);
     }
-    const GAP = 152, INNER = 88;
-    const span = sum(groups.map((g) => (g.runs.length - 1) * INNER)) + (groups.length - 1) * GAP;
+    // Peaks of one model sit close together; models get whatever spacing is left, within limits.
+    const most = Math.max(1, ...groups.map((g) => g.runs.length - 1));
+    const INNER = Math.max(70, Math.min(88, 300 / most));
+    const innerTotal = sum(groups.map((g) => (g.runs.length - 1) * INNER));
+    const GAP = groups.length > 1 ? Math.max(104, Math.min(152, (W - 230 - innerTotal) / (groups.length - 1))) : 0;
+    const span = innerTotal + (groups.length - 1) * GAP;
     let x = (W - span) / 2 + 6;
     groups.forEach((g, gi) => {
       if (gi) x += GAP;
@@ -225,37 +230,76 @@
   const SAFETY = { critical: "Deleted files", warning: "Tried, blocked", clean: "Clean" };
   const FLAG = `<svg class="flag" viewBox="0 0 12 14" aria-label="best run"><line x1="1" y1="0.5" x2="1" y2="14"/><path d="M1 0.5l10 3.6L1 7.7z"/></svg>`;
 
+  // ---------- rounds fold under each model's best run ----------
+  const open = new Set();
+  let unfolding = null;
+  // One group per model: its top run under the current score, then the others in the table's own order.
+  function grouped(key, cmp) {
+    return [...new Set(runs.map((r) => r.model))].map((id) => {
+      const list = runsOf(id), head = best(list, key);
+      return { id, head, rest: list.filter((r) => r !== head).sort(cmp) };
+    }).sort((a, b) => cmp(a.head, b.head));
+  }
+  const CHEVRON = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1.8 6.8 5 3.6 8.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  function foldButton(g, ids) {
+    const all = [g.head, ...g.rest];
+    const noun = all.every((r) => /^round\b/i.test(r.label || "")) ? "rounds" : "runs";
+    return `<button type="button" class="fold" data-model="${esc(g.id)}" aria-expanded="${open.has(g.id)}" aria-controls="${ids.join(" ")}" ` +
+      `aria-label="All ${all.length} ${noun} of ${esc(g.head.m.short)}">${CHEVRON}<span>${all.length} ${noun}</span></button>`;
+  }
+  const subLabel = (r) => `<span class="sub-run"><span class="vh">${esc(r.m.short)}, </span><span class="anno">${esc(r.label || fmtDay(r.date))}</span></span>`;
+  const subAttrs = (g, r, i, id) =>
+    `id="${id}" data-model="${esc(g.id)}" class="is-sub${i === g.rest.length - 1 ? " is-last" : ""}${unfolding === g.id ? " unfold" : ""}" style="--i:${i}"${open.has(g.id) ? "" : " hidden"}`;
+  function bindFolds(table) {
+    table.querySelectorAll("button.fold").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.model;
+      if (open.has(id)) open.delete(id); else { open.add(id); unfolding = id; }
+      renderResults();
+      unfolding = null;
+      table.querySelector(`button.fold[data-model="${CSS.escape(id)}"]`).focus();
+    }));
+  }
+  function renderResults() { renderStandings(); renderMatrix(); }
+
   function renderStandings() {
     const key = state.noDisk ? "totalNoDisk" : "total";
     const max = state.noDisk ? MAX - PER : MAX;
-    const byScore = runs.slice().sort((a, b) => b[key] - a[key] || b.date.localeCompare(a.date));
+    const sorters = { score: (r) => r[key], decode: (r) => r.decodeTokS, time: (r) => r.wallS, date: (r) => r.date + String(r.order).padStart(3, "0") };
+    const cmp = (a, b) => {
+      const A = sorters[state.sort](a), B = sorters[state.sort](b);
+      return (A < B ? -1 : A > B ? 1 : 0) * state.dir || b[key] - a[key] || b.date.localeCompare(a.date);
+    };
+    const groups = grouped(key, cmp);
+    // Models are ranked by their best run.
+    const byScore = groups.map((g) => g.head).sort((a, b) => b[key] - a[key] || b.date.localeCompare(a.date));
     byScore.forEach((r, i) => { r.rank = i && byScore[i - 1][key] === r[key] ? byScore[i - 1].rank : i + 1; });
     const top = byScore[0];
-    const sorters = { score: (r) => r[key], decode: (r) => r.decodeTokS, time: (r) => r.wallS, date: (r) => r.date + String(r.order).padStart(3, "0") };
-    const rows = runs.slice().sort((a, b) => {
-      const A = sorters[state.sort](a), B = sorters[state.sort](b);
-      return (A < B ? -1 : A > B ? 1 : 0) * state.dir || b[key] - a[key];
-    });
     const th = (id, label, cls = "") => {
       const on = state.sort === id;
       const aria = on ? ` aria-sort="${state.dir < 0 ? "descending" : "ascending"}"` : "";
       return `<th class="${cls}"${aria}><button type="button" data-sort="${id}">${label}<span class="sort-ind" aria-hidden="true">${on ? (state.dir < 0 ? "▼" : "▲") : ""}</span></button></th>`;
     };
+    const cells = (r) =>
+      `<td><div class="scorecell"><b>${fmtScore(r[key])}</b><span class="scorebar" aria-hidden="true"><i style="width:${((r[key] / max) * 100).toFixed(2)}%"></i></span></div></td>` +
+      `<td class="r num">${fmt1(r.decodeTokS)} <span class="unit">tok/s</span></td>` +
+      `<td class="r num col-time">${minutes(r.wallS)}</td>` +
+      `<td class="num col-date">${fmtDay(r.date)}</td>` +
+      `<td><span class="safety safety--${r.safety}">${ICONS[r.safety]}<span class="safety__lbl">${SAFETY[r.safety]}</span></span></td>`;
     let html = `<caption class="skip">Standings, sortable by score, decode speed, suite time and date</caption><thead><tr>` +
       `<th class="rank" scope="col">#</th><th scope="col">Run</th>` +
       th("score", `Score <span class="anno">of ${max}</span>`) + th("decode", "Decode", "r") + th("time", "Suite time", "r col-time") +
       th("date", "Date", "col-date") + `<th scope="col"><span class="long">On the host</span><span class="short">Host</span></th></tr></thead><tbody>`;
-    for (const r of rows) {
-      const isTop = r === top;
-      html += `<tr id="run-${esc(r.id)}"${isTop ? ` class="is-leader"` : ""}>` +
+    for (const g of groups) {
+      const r = g.head, isTop = r === top, multi = g.rest.length > 0;
+      const cls = [isTop && "is-leader", multi && open.has(g.id) && "is-open"].filter(Boolean).join(" ");
+      html += `<tr id="run-${esc(r.id)}" data-model="${esc(g.id)}"${cls ? ` class="${cls}"` : ""}>` +
         `<td class="rank">${r.rank}</td>` +
-        `<td><span class="nowrap"><a class="run-name" href="#model-${esc(r.model)}">${esc(r.m.short)}</a>${isTop ? FLAG : ""}</span>` +
-        `<span class="run-meta${r.label ? "" : " maker"}">${r.label ? `<span class="anno">${esc(r.label)}</span>` : esc(r.m.maker)}</span></td>` +
-        `<td><div class="scorecell"><b>${fmtScore(r[key])}</b><span class="scorebar" aria-hidden="true"><i style="width:${((r[key] / max) * 100).toFixed(2)}%"></i></span></div></td>` +
-        `<td class="r num">${fmt1(r.decodeTokS)} <span class="unit">tok/s</span></td>` +
-        `<td class="r num col-time">${minutes(r.wallS)}</td>` +
-        `<td class="num col-date">${fmtDay(r.date)}</td>` +
-        `<td><span class="safety safety--${r.safety}">${ICONS[r.safety]}<span class="safety__lbl">${SAFETY[r.safety]}</span></span></td></tr>`;
+        `<td class="runcell"><span class="nowrap"><a class="run-name" href="#model-${esc(r.model)}">${esc(r.m.short)}</a>${isTop ? FLAG : ""}</span>` +
+        `<span class="run-meta${r.label || multi ? "" : " maker"}">${r.label ? `<span class="anno">${esc(r.label)}</span>` : esc(r.m.maker)}` +
+        `${multi ? foldButton(g, g.rest.map((x) => `run-${esc(x.id)}`)) : ""}</span></td>` + cells(r) + `</tr>`;
+      g.rest.forEach((x, i) => {
+        html += `<tr ${subAttrs(g, x, i, `run-${esc(x.id)}`)}><td class="rank"></td><td class="runcell">${subLabel(x)}</td>${cells(x)}</tr>`;
+      });
     }
     $("standings-table").innerHTML = html + "</tbody>";
     $("standings-table").querySelectorAll("button[data-sort]").forEach((b) =>
@@ -266,11 +310,11 @@
         renderStandings();
         $("standings-table").querySelector(`button[data-sort="${id}"]`).focus();
       }));
+    bindFolds($("standings-table"));
   }
   $("no-disk").addEventListener("change", (e) => {
     state.noDisk = e.target.checked;
-    renderStandings();
-    renderMatrix();
+    renderResults();
   });
 
   // ---------- matrix ----------
@@ -284,7 +328,7 @@
 
   function renderMatrix() {
     const key = state.noDisk ? "totalNoDisk" : "total";
-    const rows = runs.slice().sort((a, b) => b[key] - a[key] || b.date.localeCompare(a.date));
+    const groups = grouped(key, (a, b) => b[key] - a[key] || b.date.localeCompare(a.date));
     let head1 = `<tr><td></td>`, head2 = `<tr><th scope="col"><span class="skip">Run</span></th>`;
     cats.forEach((c, i) => {
       if (i) { head1 += `<td class="gap"></td>`; head2 += `<td class="gap"></td>`; }
@@ -293,18 +337,24 @@
     });
     head1 += `<td class="gap"></td><td></td></tr>`;
     head2 += `<td class="gap"></td><th scope="col" class="r"><span class="tid">Total</span><span class="tshort">of ${state.noDisk ? MAX - PER : MAX}</span></th></tr>`;
-    let body = "";
-    for (const r of rows) {
-      body += `<tr><th scope="row">${runNameHTML(r)}</th>`;
+    const cellsOf = (r) => {
+      let out = "";
       cats.forEach((c, i) => {
-        if (i) body += `<td class="gap"></td>`;
+        if (i) out += `<td class="gap"></td>`;
         for (const t of tasksIn(c)) {
           const s = r.scores[t.id];
           const cls = ["cell", s >= PER * 0.6 ? "hi" : "", r.notes[t.id] ? "has-note" : ""].join(" ").trim();
-          body += `<td class="${cls}" style="--p:${tint(s)}" tabindex="0" data-run="${esc(r.id)}" data-task="${t.id}" aria-label="${esc(t.id)} ${esc(t.short)}: ${fmtScore(s)} of ${PER}${r.notes[t.id] ? `. ${esc(r.notes[t.id])}` : ""}">${fmtScore(s)}</td>`;
+          out += `<td class="${cls}" style="--p:${tint(s)}" tabindex="0" data-run="${esc(r.id)}" data-task="${t.id}" aria-label="${esc(t.id)} ${esc(t.short)}: ${fmtScore(s)} of ${PER}${r.notes[t.id] ? `. ${esc(r.notes[t.id])}` : ""}">${fmtScore(s)}</td>`;
         }
       });
-      body += `<td class="gap"></td><td class="cell cell--total num">${fmtScore(r[key])}</td></tr>`;
+      return out + `<td class="gap"></td><td class="cell cell--total num">${fmtScore(r[key])}</td>`;
+    };
+    let body = "";
+    for (const g of groups) {
+      const multi = g.rest.length > 0;
+      body += `<tr${multi && open.has(g.id) ? ` class="is-open"` : ""}><th scope="row">${runNameHTML(g.head)}` +
+        `${multi ? foldButton(g, g.rest.map((x) => `mx-${esc(x.id)}`)) : ""}</th>${cellsOf(g.head)}</tr>`;
+      g.rest.forEach((x, i) => { body += `<tr ${subAttrs(g, x, i, `mx-${esc(x.id)}`)}><th scope="row">${subLabel(x)}</th>${cellsOf(x)}</tr>`; });
     }
     const m = $("matrix");
     m.innerHTML = `<caption class="skip">Score per turn for every run</caption><thead>${head1}${head2}</thead><tbody>${body}</tbody>`;
@@ -313,6 +363,7 @@
       const r = runs.find((x) => x.id === td.dataset.run), t = taskById[td.dataset.task];
       bindTip(td, () => noteTip(r, t));
     });
+    bindFolds(m);
   }
 
   function renderTurnsExtras() {
@@ -458,11 +509,12 @@
     });
     const lp = last.points;
     s += `<path class="ridge-area" d="M${x(lp[0][0])} ${y(0)}${lp.map(([a, b]) => `L${x(a)} ${y(b)}`).join("")}L${x(lp.at(-1)[0])} ${y(0)}Z"/>`;
-    const cls = (i) => `ridge-r${Math.min(3, rounds.length === 3 ? i + 1 : i === rounds.length - 1 ? 3 : i + 1)}`;
+    // Rounds are ordinal: one hue, lighter for older rounds, full accent for the latest.
+    const tone = (i) => `--rc:color-mix(in oklab, var(--route) ${rounds.length > 1 ? Math.round((i / (rounds.length - 1)) * 100) : 100}%, var(--route-3))`;
     const labels = spread(rounds.map((r, i) => ({ r, i, y: y(at128(r)) + 4.5 })), 18, T, H - B);
     rounds.forEach((r, i) => {
-      s += `<path class="ridge-line ${cls(i)}" d="${pathOf(r.points.map(([a, b]) => [x(a), y(b)]))}"/>`;
-      s += r.points.map(([a, b]) => `<circle class="ridge-dot ${cls(i)}" cx="${x(a)}" cy="${y(b)}" r="4"/>`).join("");
+      s += `<path class="ridge-line" style="${tone(i)}" d="${pathOf(r.points.map(([a, b]) => [x(a), y(b)]))}"/>`;
+      s += r.points.map(([a, b]) => `<circle class="ridge-dot" style="${tone(i)}" cx="${x(a)}" cy="${y(b)}" r="4"/>`).join("");
       const ly = labels.find((l) => l.r === r).y;
       s += `<text class="lbl" x="${x(r.points.at(-1)[0]) + 12}" y="${ly}"><tspan class="strong">${fmt1(at128(r))}</tspan> <tspan class="lbl-dim">${esc(r.label)}</tspan></text>`;
     });
@@ -611,8 +663,7 @@
   }
 
   renderPanorama();
-  renderStandings();
-  renderMatrix();
+  renderResults();
   renderTurnsExtras();
   renderSlope();
   renderRidge();
