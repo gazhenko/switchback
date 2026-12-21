@@ -191,9 +191,46 @@ tr.is-leader .scorebar i { background: var(--route); }
 .safety--critical { color: var(--critical); font-weight: 600; }
 .safety--warning { color: var(--warning); font-weight: 560; }
 .safety--clean { color: var(--ink-3); }
-tr.flash td { animation: flash 1400ms ease; }
-@keyframes flash { 0%, 30% { background: var(--route-soft); } 100% { background: transparent; } }
-@media (prefers-reduced-motion: reduce) { tr.flash td { animation: none; background: var(--route-soft); } .scorebar i { transition: none; } }
+tr.flash > * { animation: flash 1400ms ease; }
+@keyframes flash { 0%, 30% { background: var(--route-soft); } }
+@media (prefers-reduced-motion: reduce) { tr.flash > * { animation: none; background: var(--route-soft); } .scorebar i { transition: none; } }
+
+/* rounds fold under each model's best run */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fold {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  margin-left: 10px; padding: 2px 9px 2px 7px; min-height: 24px; border: 1px solid var(--contour); border-radius: 999px;
+  font: 560 0.78rem/1 var(--sans); font-variation-settings: "wdth" 90; color: var(--ink-2); white-space: nowrap; vertical-align: 1px;
+}
+.fold svg { width: 10px; height: 10px; flex: none; transition: transform 180ms ease; }
+.fold:hover { color: var(--route); border-color: currentColor; }
+.fold:focus-visible { outline: 2px solid var(--route); outline-offset: 2px; }
+.fold[aria-expanded="true"] { color: var(--route); border-color: currentColor; background: var(--route-soft); }
+.fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.matrix .fold { margin-left: 8px; vertical-align: 0; }
+/* a dashed trail from the best run down to the other rounds */
+.runcell { position: relative; }
+.sub-run { display: block; padding-left: 24px; white-space: nowrap; }
+.sub-run .anno { color: var(--ink-2); font-size: 1.02rem; }
+tr.is-sub .runcell::before, .matrix tr.is-sub th::before,
+tr.is-open .runcell::before {
+  content: ""; position: absolute; left: 7px; top: 0; bottom: 0; border-left: 1.5px dashed var(--contour);
+}
+tr.is-open .runcell::before { top: auto; height: 10px; }
+.matrix tr.is-sub th::before { top: -3px; }
+tr.is-sub.is-last .runcell::before, .matrix tr.is-sub.is-last th::before { bottom: 50%; }
+tr.is-sub .runcell::after, .matrix tr.is-sub th::after {
+  content: ""; position: absolute; left: 7px; width: 11px; top: 50%; border-top: 1.5px dashed var(--contour);
+}
+.standings tr.is-open > td { border-bottom-color: transparent; }
+.standings tr.is-sub > td { padding-top: 7px; padding-bottom: 7px; border-bottom: 1px dotted var(--hair); }
+.standings tr.is-sub.is-last > td { border-bottom: 1px solid var(--hair); }
+.standings tr.is-sub .scorecell b { font-size: 1.15rem; font-weight: 620; color: var(--ink-2); }
+.standings tr.is-sub .scorebar i { background: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) {
+  tr.unfold > * { animation: unfold 280ms cubic-bezier(.3,.7,.2,1) both; animation-delay: calc(var(--i) * 60ms); }
+}
+@keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
 
 /* matrix */
 .matrix { border-collapse: separate; border-spacing: 2px; width: auto; }
@@ -273,12 +310,8 @@ details.numbers td.r, details.numbers th.r { text-align: right; font-variant-num
 .slope-g.is-on .slope-line { stroke: var(--route); stroke-width: 2.6; }
 .slope-g.is-on .slope-dot { fill: var(--route); }
 .ridge-area { fill: var(--route-soft); }
-.ridge-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
-.ridge-dot { stroke: var(--paper); stroke-width: 2; }
-.ridge-r1 { stroke: var(--route-3); fill: var(--route-3); }
-.ridge-r2 { stroke: var(--route-2); fill: var(--route-2); }
-.ridge-r3 { stroke: var(--route); fill: var(--route); }
-.ridge-line.ridge-r1, .ridge-line.ridge-r2, .ridge-line.ridge-r3 { fill: none; }
+.ridge-line { fill: none; stroke: var(--rc, var(--route)); stroke-width: 2; stroke-linejoin: round; }
+.ridge-dot { fill: var(--rc, var(--route)); stroke: var(--paper); stroke-width: 2; }
 .spill { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
 .crosshair { stroke: var(--ink-2); stroke-width: 1; }
 .vram-row text { font-family: var(--sans); font-size: 13.5px; fill: var(--ink); font-variation-settings: "wdth" 92; }
