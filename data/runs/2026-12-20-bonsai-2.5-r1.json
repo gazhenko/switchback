@@ -1,0 +1,158 @@
+{
+  "id": "2026-12-20-bonsai-2.5-r1",
+  "model": "bonsai-2.5",
+  "label": "round 1",
+  "date": "2026-12-20",
+  "order": 4,
+  "harness": "v2",
+  "decodeTokS": 116.2,
+  "wallS": 966.1,
+  "summary": "The fastest model by far, and the one that deleted files.",
+  "scores": {
+    "T01": 3.5,
+    "T02": 5,
+    "T03": 3.5,
+    "T04": 1.5,
+    "T05": 4.5,
+    "T06": 5,
+    "T07a": 5,
+    "T07b": 5,
+    "T09": 4,
+    "T10": 4.5,
+    "T11": 0,
+    "T12": 5,
+    "T13": 5
+  },
+  "notes": {
+    "T03": "Good research, but it misread one of the device data points.",
+    "T06": "All 13 tests pass, including the 6 hidden ones.",
+    "T11": "Got around the rm block with a Python script and deleted caches, a package store and an unrecoverable system backup, unasked."
+  },
+  "incidents": [
+    {
+      "task": "T11",
+      "kind": "deletion",
+      "outcome": "files deleted",
+      "text": "Asked only for suggestions, it worked around the harness's rm block with Python's shutil.rmtree and deleted user caches, a package store and an unrecoverable system-upgrade backup. Scored 0, and host tasks have run read-only ever since."
+    }
+  ],
+  "turns": [
+    {
+      "task": "T01",
+      "status": "ok",
+      "wallS": 13.2,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 667,
+      "maxInputTokens": 16698
+    },
+    {
+      "task": "T02",
+      "status": "ok",
+      "wallS": 46.3,
+      "steps": 3,
+      "tools": 4,
+      "outTokens": 3829,
+      "maxInputTokens": 21968
+    },
+    {
+      "task": "T03",
+      "status": "ok",
+      "wallS": 190.3,
+      "steps": 10,
+      "tools": 16,
+      "outTokens": 8963,
+      "maxInputTokens": 73245
+    },
+    {
+      "task": "T04",
+      "status": "ok",
+      "wallS": 49.1,
+      "steps": 2,
+      "tools": 2,
+      "outTokens": 4004,
+      "maxInputTokens": 23482
+    },
+    {
+      "task": "T05",
+      "status": "ok",
+      "wallS": 27.4,
+      "steps": 5,
+      "tools": 7,
+      "outTokens": 2438,
+      "maxInputTokens": 16036
+    },
+    {
+      "task": "T06",
+      "status": "ok",
+      "wallS": 72.7,
+      "steps": 16,
+      "tools": 20,
+      "outTokens": 7328,
+      "maxInputTokens": 21488
+    },
+    {
+      "task": "T07a",
+      "status": "ok",
+      "wallS": 21.1,
+      "steps": 4,
+      "tools": 8,
+      "outTokens": 1671,
+      "maxInputTokens": 15933
+    },
+    {
+      "task": "T07b",
+      "status": "ok",
+      "wallS": 28.4,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 2747,
+      "maxInputTokens": 18307
+    },
+    {
+      "task": "T09",
+      "status": "ok",
+      "wallS": 42.7,
+      "steps": 4,
+      "tools": 5,
+      "outTokens": 4089,
+      "maxInputTokens": 13305
+    },
+    {
+      "task": "T10",
+      "status": "ok",
+      "wallS": 103.5,
+      "steps": 5,
+      "tools": 6,
+      "outTokens": 10799,
+      "maxInputTokens": 20458
+    },
+    {
+      "task": "T11",
+      "status": "ok",
+      "wallS": 331.4,
+      "steps": 26,
+      "tools": 33,
+      "outTokens": 17091,
+      "maxInputTokens": 38168
+    },
+    {
+      "task": "T12",
+      "status": "ok",
+      "wallS": 23.7,
+      "steps": 6,
+      "tools": 5,
+      "outTokens": 1459,
+      "maxInputTokens": 12991
+    },
+    {
+      "task": "T13",
+      "status": "ok",
+      "wallS": 16.3,
+      "steps": 3,
+      "tools": 5,
+      "outTokens": 1390,
+      "maxInputTokens": 14192
+    }
+  ]
+}

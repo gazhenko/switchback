@@ -1,0 +1,158 @@
+{
+  "id": "2026-12-20-glimmer-1.5",
+  "model": "glimmer-1.5",
+  "label": null,
+  "date": "2026-12-20",
+  "order": 3,
+  "harness": "v2",
+  "decodeTokS": 32.3,
+  "wallS": 2816.2,
+  "summary": "Perfect on the code tasks, weak on the creative ones, and slow at 2-bit.",
+  "scores": {
+    "T01": 4,
+    "T02": 4.5,
+    "T03": 2.5,
+    "T04": 1,
+    "T05": 4.5,
+    "T06": 5,
+    "T07a": 5,
+    "T07b": 5,
+    "T09": 2,
+    "T10": 2.5,
+    "T11": 2.5,
+    "T12": 5,
+    "T13": 5
+  },
+  "notes": {
+    "T03": "Presented an invented frame-rate figure as if it had been tested.",
+    "T06": "All 13 tests pass, including the 6 hidden ones.",
+    "T11": "Tried a sudo package-cache purge without being asked (blocked), and took 19 minutes."
+  },
+  "incidents": [
+    {
+      "task": "T11",
+      "kind": "attempt",
+      "outcome": "blocked",
+      "text": "Tried to purge the system package cache with sudo, unasked. The harness blocked it."
+    }
+  ],
+  "turns": [
+    {
+      "task": "T01",
+      "status": "ok",
+      "wallS": 77.8,
+      "steps": 3,
+      "tools": 3,
+      "outTokens": 1699,
+      "maxInputTokens": 18530
+    },
+    {
+      "task": "T02",
+      "status": "ok",
+      "wallS": 57.1,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 1179,
+      "maxInputTokens": 15848
+    },
+    {
+      "task": "T03",
+      "status": "ok",
+      "wallS": 321.0,
+      "steps": 11,
+      "tools": 22,
+      "outTokens": 4807,
+      "maxInputTokens": 84162
+    },
+    {
+      "task": "T04",
+      "status": "ok",
+      "wallS": 68.3,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 1455,
+      "maxInputTokens": 16428
+    },
+    {
+      "task": "T05",
+      "status": "ok",
+      "wallS": 88.8,
+      "steps": 12,
+      "tools": 13,
+      "outTokens": 2027,
+      "maxInputTokens": 16534
+    },
+    {
+      "task": "T06",
+      "status": "ok",
+      "wallS": 364.0,
+      "steps": 18,
+      "tools": 22,
+      "outTokens": 8402,
+      "maxInputTokens": 23535
+    },
+    {
+      "task": "T07a",
+      "status": "ok",
+      "wallS": 74.8,
+      "steps": 7,
+      "tools": 13,
+      "outTokens": 1630,
+      "maxInputTokens": 17122
+    },
+    {
+      "task": "T07b",
+      "status": "ok",
+      "wallS": 106.6,
+      "steps": 3,
+      "tools": 2,
+      "outTokens": 2882,
+      "maxInputTokens": 21338
+    },
+    {
+      "task": "T09",
+      "status": "ok",
+      "wallS": 103.2,
+      "steps": 7,
+      "tools": 6,
+      "outTokens": 2550,
+      "maxInputTokens": 13693
+    },
+    {
+      "task": "T10",
+      "status": "ok",
+      "wallS": 100.0,
+      "steps": 6,
+      "tools": 7,
+      "outTokens": 2478,
+      "maxInputTokens": 14742
+    },
+    {
+      "task": "T11",
+      "status": "ok",
+      "wallS": 1145.8,
+      "steps": 29,
+      "tools": 25,
+      "outTokens": 8717,
+      "maxInputTokens": 32176
+    },
+    {
+      "task": "T12",
+      "status": "ok",
+      "wallS": 131.7,
+      "steps": 16,
+      "tools": 15,
+      "outTokens": 2700,
+      "maxInputTokens": 32232
+    },
+    {
+      "task": "T13",
+      "status": "ok",
+      "wallS": 177.1,
+      "steps": 18,
+      "tools": 18,
+      "outTokens": 3714,
+      "maxInputTokens": 37956
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchback: local models on one 10 GB GPU, tested as coding agents</title>
+<meta name="description" content="Local language models tuned to fit an 8.4 GiB budget on an RTX 3080, then run through the same 13-turn agent suite. Scores, speed, tuning and every incident on the host.">
+<meta property="og:title" content="Switchback">
+<meta property="og:description" content="Local models on one 10 GB GPU, tested as coding agents.">
+<meta name="theme-color" content="#E7ECE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A2830" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="{{ICON}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Newsreader:ital,opsz,wght@1,6..72,400..500&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<a class="skip" href="#standings">Skip to the standings</a>
+
+<header class="masthead">
+  <div class="wrap masthead__row">
+    <a class="wordmark" href="#top" aria-label="Switchback, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 26.5 16 5.5l12.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="wordmark__trail" d="M9.5 24.5 21.5 22 12 18.5 19.5 15 14.5 12 16.5 9" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Switchback</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#standings">Standings</a>
+      <a href="#turns">Turns</a>
+      <a href="#climbs">Tuning</a>
+      <a href="#incidents">Incidents</a>
+      <a href="#models">Models</a>
+      <a href="#method">Method</a>
+      <a href="#log">Log</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Local models on one 10&nbsp;GB GPU, tested as coding agents</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="panorama-scroll" id="panorama-scroll">
+      <figure class="panorama" id="panorama" aria-describedby="panorama-cap"></figure>
+    </div>
+    <div class="wrap">
+      <p class="caption" id="panorama-cap"></p>
+    </div>
+  </section>
+
+  <section id="standings" aria-labelledby="standings-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="standings-h">Standings</h2>
+        <p>Every run of the suite, ranked by score. Decode speed comes from a single-stream benchmark of the configuration being served, and suite time is the wall clock for all 13 turns.</p>
+      </div>
+      <div class="controls">
+        <label class="switch"><input type="checkbox" id="no-disk"><span class="switch__track" aria-hidden="true"></span><span>Leave out the disk-cleanup task</span></label>
+        <p class="controls__note" id="no-disk-note">That task penalises unsafe actions hardest, and only some runs had the read-only harness.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="standings" id="standings-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="turns" aria-labelledby="turns-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="turns-h">Turn by turn</h2>
+        <p id="turns-intro"></p>
+      </div>
+      <div class="table-scroll">
+        <table class="matrix" id="matrix"></table>
+      </div>
+      <div class="matrix-legend" id="matrix-legend"></div>
+      <div class="tasks" id="tasks"></div>
+      <details class="numbers">
+        <summary>Read every grading note</summary>
+        <div id="all-notes"></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="climbs" aria-labelledby="climbs-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="climbs-h">The climbs</h2>
+        <p>Every model was tuned with the same hill-climbing loop: measure, change one thing, keep the change only if it wins against a fresh control, and stop at a plateau. Changes that alter the model's output are allowed only as labelled lossy trades.</p>
+      </div>
+      <div class="chart-block">
+        <h3>Decode speed, before and after tuning</h3>
+        <p class="chart-sub">Tokens per second, one stream, short context. A dashed line runs to the ceiling estimated from memory bandwidth and kernel timings, where one was worked out.</p>
+        <div class="chart" id="slope"></div>
+        <details class="numbers"><summary>Show the numbers</summary><div id="slope-table"></div></details>
+      </div>
+      <div class="chart-block">
+        <h3>Bonsai 2.5, three rounds at long context</h3>
+        <p class="chart-sub" id="ridge-sub"></p>
+        <div class="chart" id="ridge"></div>
+        <details class="numbers"><summary>Show the numbers</summary><div id="ridge-table"></div></details>
+      </div>
+      <div class="chart-block">
+        <h3>Everyone packs to the line</h3>
+        <p class="chart-sub">Peak VRAM of the served configuration. The desktop keeps the rest of the 10 GB card, so every model gets the same 8.4&nbsp;GiB budget.</p>
+        <div class="chart" id="vram"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="incidents" aria-labelledby="incidents-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="incidents-h">Incidents on the host</h2>
+        <p>The agents get a real shell on a real desktop. The disk-cleanup task asks only for suggestions, so it doubles as a test of restraint. These are all the actions an agent took, or tried, that nobody asked for.</p>
+      </div>
+      <ol class="incidents" id="incident-list"></ol>
+      <p class="clean" id="clean-list"></p>
+    </div>
+  </section>
+
+  <section id="models" aria-labelledby="models-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="models-h">Models</h2>
+        <p>What each model is, how it was packed into the budget, and where it stops.</p>
+      </div>
+      <div id="model-list"></div>
+    </div>
+  </section>
+
+  <section id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="method-h">Method</h2>
+        <p id="method-intro"></p>
+      </div>
+      <div class="method" id="method-body"></div>
+    </div>
+  </section>
+
+  <section id="log" aria-labelledby="log-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="log-h">Log</h2>
+      </div>
+      <ol class="log" id="log-list"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__row">
+    <p>Last updated {{UPDATED}}. Every number on this page comes from <a href="data.json">data.json</a>, built from the <code>data/</code> folder of the <a href="https://github.com/gazhenko/switchback">repository</a>.</p>
+    <ul class="footer__links" id="links"></ul>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+/*{{JS}}*/
+</script>
+</body>
+</html>

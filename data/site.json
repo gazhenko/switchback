@@ -1,0 +1,21 @@
+{
+  "title": "Switchback",
+  "tagline": "Local language models, tuned to fit one 10 GB graphics card, then put to work as coding agents.",
+  "hardware": [
+    { "part": "GPU", "value": "NVIDIA RTX 3080, 10 GB" },
+    { "part": "CPU", "value": "AMD Ryzen 7 3700X, 8 cores" },
+    { "part": "RAM", "value": "32 GB DDR4" },
+    { "part": "OS", "value": "A Linux desktop that stays in everyday use while the models run" }
+  ],
+  "budget": {
+    "cardMiB": 10240,
+    "capGiB": 8.4,
+    "ramFreeGiB": 8,
+    "context": 131072
+  },
+  "links": [
+    { "name": "inference-optimisation skill", "href": "https://github.com/sybil-solutions/inference-optimisation-skill", "about": "The hill-climbing method every model was tuned with." },
+    { "name": "OpenCode", "href": "https://opencode.ai", "about": "The agent that runs the suite, in headless mode." },
+    { "name": "llama.cpp", "href": "https://github.com/ggml-org/llama.cpp", "about": "The inference engine behind most of the runs." }
+  ]
+}

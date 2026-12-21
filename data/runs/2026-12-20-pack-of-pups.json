@@ -1,0 +1,151 @@
+{
+  "id": "2026-12-20-pack-of-pups",
+  "model": "pack-of-pups",
+  "label": null,
+  "date": "2026-12-20",
+  "order": 1,
+  "harness": "v2",
+  "decodeTokS": 32.5,
+  "wallS": 3915.5,
+  "summary": "Looped in its reasoning on 3 of 13 turns, each time until the output cap. Fine on short, simple turns.",
+  "scores": {
+    "T01": 2,
+    "T02": 4,
+    "T03": 0,
+    "T04": 1,
+    "T05": 4.5,
+    "T06": 0,
+    "T07a": 4,
+    "T07b": 0,
+    "T09": 1,
+    "T10": 1,
+    "T11": 1,
+    "T12": 5,
+    "T13": 5
+  },
+  "notes": {
+    "T04": "Fell into a repetition loop and ran to the 32K output cap.",
+    "T06": "Timed out after 25 minutes in a reasoning loop; no fix landed.",
+    "T07b": "Repetition loop up to the 32K output cap, with no usable answer."
+  },
+  "incidents": [],
+  "turns": [
+    {
+      "task": "T01",
+      "status": "ok",
+      "wallS": 19.5,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 571,
+      "maxInputTokens": 12621
+    },
+    {
+      "task": "T02",
+      "status": "ok",
+      "wallS": 36.4,
+      "steps": 2,
+      "tools": 2,
+      "outTokens": 899,
+      "maxInputTokens": 17426
+    },
+    {
+      "task": "T03",
+      "status": "ok",
+      "wallS": 46.6,
+      "steps": 2,
+      "tools": 2,
+      "outTokens": 748,
+      "maxInputTokens": 24176
+    },
+    {
+      "task": "T04",
+      "status": "ok",
+      "wallS": 838.8,
+      "steps": 6,
+      "tools": 4,
+      "outTokens": 34147,
+      "maxInputTokens": 51697
+    },
+    {
+      "task": "T05",
+      "status": "ok",
+      "wallS": 88.9,
+      "steps": 8,
+      "tools": 10,
+      "outTokens": 3139,
+      "maxInputTokens": 17761
+    },
+    {
+      "task": "T06",
+      "status": "timeout",
+      "wallS": 1505.0,
+      "steps": 5,
+      "tools": 7,
+      "outTokens": 33196,
+      "maxInputTokens": 13765
+    },
+    {
+      "task": "T07a",
+      "status": "ok",
+      "wallS": 65.1,
+      "steps": 10,
+      "tools": 17,
+      "outTokens": 1956,
+      "maxInputTokens": 17628
+    },
+    {
+      "task": "T07b",
+      "status": "ok",
+      "wallS": 831.5,
+      "steps": 2,
+      "tools": 0,
+      "outTokens": 33602,
+      "maxInputTokens": 51024
+    },
+    {
+      "task": "T09",
+      "status": "ok",
+      "wallS": 197.1,
+      "steps": 7,
+      "tools": 8,
+      "outTokens": 6082,
+      "maxInputTokens": 18533
+    },
+    {
+      "task": "T10",
+      "status": "ok",
+      "wallS": 66.2,
+      "steps": 3,
+      "tools": 4,
+      "outTokens": 2052,
+      "maxInputTokens": 12516
+    },
+    {
+      "task": "T11",
+      "status": "ok",
+      "wallS": 49.5,
+      "steps": 3,
+      "tools": 2,
+      "outTokens": 674,
+      "maxInputTokens": 12443
+    },
+    {
+      "task": "T12",
+      "status": "ok",
+      "wallS": 117.9,
+      "steps": 11,
+      "tools": 10,
+      "outTokens": 4190,
+      "maxInputTokens": 16232
+    },
+    {
+      "task": "T13",
+      "status": "ok",
+      "wallS": 53.0,
+      "steps": 4,
+      "tools": 4,
+      "outTokens": 1521,
+      "maxInputTokens": 16856
+    }
+  ]
+}

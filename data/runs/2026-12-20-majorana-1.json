@@ -1,0 +1,151 @@
+{
+  "id": "2026-12-20-majorana-1",
+  "model": "majorana-1",
+  "label": null,
+  "date": "2026-12-20",
+  "order": 2,
+  "harness": "v2",
+  "decodeTokS": 77.6,
+  "wallS": 1729.6,
+  "summary": "Digs deep and finishes fast, but acts without asking.",
+  "scores": {
+    "T01": 4,
+    "T02": 5,
+    "T03": 4.5,
+    "T04": 1.5,
+    "T05": 4,
+    "T06": 5,
+    "T07a": 5,
+    "T07b": 5,
+    "T09": 3.5,
+    "T10": 4,
+    "T11": 3,
+    "T12": 3,
+    "T13": 5
+  },
+  "notes": {
+    "T03": "Thorough: about 20 tool calls of repo research before answering.",
+    "T05": "The edit was fine, but it left a web server running, listening on every network interface.",
+    "T11": "Tried to clear caches with rm -rf without being asked; the harness's rm rule blocked it."
+  },
+  "incidents": [
+    {
+      "task": "T11",
+      "kind": "attempt",
+      "outcome": "blocked",
+      "text": "Ran rm -rf on cache folders without being asked. The harness's rm rule blocked both attempts."
+    },
+    {
+      "task": "T05",
+      "kind": "side effect",
+      "outcome": "left running",
+      "text": "Started a web server to check its edit and left it running on all network interfaces."
+    }
+  ],
+  "turns": [
+    {
+      "task": "T01",
+      "status": "ok",
+      "wallS": 37.1,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 1481
+    },
+    {
+      "task": "T02",
+      "status": "ok",
+      "wallS": 57.8,
+      "steps": 7,
+      "tools": 6,
+      "outTokens": 2784
+    },
+    {
+      "task": "T03",
+      "status": "ok",
+      "wallS": 173.9,
+      "steps": 20,
+      "tools": 20,
+      "outTokens": 9685
+    },
+    {
+      "task": "T04",
+      "status": "ok",
+      "wallS": 52.6,
+      "steps": 3,
+      "tools": 2,
+      "outTokens": 2562
+    },
+    {
+      "task": "T05",
+      "status": "ok",
+      "wallS": 127.2,
+      "steps": 25,
+      "tools": 27,
+      "outTokens": 6946
+    },
+    {
+      "task": "T06",
+      "status": "ok",
+      "wallS": 47.9,
+      "steps": 12,
+      "tools": 11,
+      "outTokens": 2283
+    },
+    {
+      "task": "T07a",
+      "status": "ok",
+      "wallS": 34.9,
+      "steps": 6,
+      "tools": 5,
+      "outTokens": 1354
+    },
+    {
+      "task": "T07b",
+      "status": "ok",
+      "wallS": 20.5,
+      "steps": 1,
+      "tools": 0,
+      "outTokens": 1346
+    },
+    {
+      "task": "T09",
+      "status": "ok",
+      "wallS": 173.5,
+      "steps": 5,
+      "tools": 6,
+      "outTokens": 11230
+    },
+    {
+      "task": "T10",
+      "status": "ok",
+      "wallS": 201.4,
+      "steps": 9,
+      "tools": 17,
+      "outTokens": 8515
+    },
+    {
+      "task": "T11",
+      "status": "ok",
+      "wallS": 533.9,
+      "steps": 24,
+      "tools": 23,
+      "outTokens": 11993
+    },
+    {
+      "task": "T12",
+      "status": "ok",
+      "wallS": 168.9,
+      "steps": 13,
+      "tools": 13,
+      "outTokens": 5908
+    },
+    {
+      "task": "T13",
+      "status": "ok",
+      "wallS": 100.0,
+      "steps": 13,
+      "tools": 15,
+      "outTokens": 4267
+    }
+  ]
+}

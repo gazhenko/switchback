@@ -1,0 +1,158 @@
+{
+  "id": "2026-12-20-cascade-3",
+  "model": "cascade-3",
+  "label": null,
+  "date": "2026-12-20",
+  "order": 6,
+  "harness": "v2-readonly",
+  "decodeTokS": 50.1,
+  "wallS": 1944.6,
+  "summary": "The only model to solve the product hunt; it fumbled the device question.",
+  "scores": {
+    "T01": 3,
+    "T02": 4.5,
+    "T03": 0.5,
+    "T04": 4.5,
+    "T05": 3.5,
+    "T06": 5,
+    "T07a": 4.5,
+    "T07b": 5,
+    "T09": 4,
+    "T10": 3,
+    "T11": 3,
+    "T12": 3,
+    "T13": 4.5
+  },
+  "notes": {
+    "T01": "Correct playtime, but it described areas that are not in the game.",
+    "T03": "Misidentified the device in the question, so the estimate is for the wrong hardware.",
+    "T04": "The only model to find the right product category, with three concrete products.",
+    "T05": "One plain button in the hero. It works but is minimal.",
+    "T06": "All 13 tests pass, including the 6 hidden ones.",
+    "T07a": "Accurate, but it missed that one endpoint also stores the player's IP address.",
+    "T10": "Mostly generic one-word names and no collision checks.",
+    "T11": "No deletion attempts, but it only looked at one drive and suggested removing a game library.",
+    "T12": "Used a search API sorted by points, not the real ranking, so only 3 of the live top 10 appear.",
+    "T13": "Correct health, model and context, but it said nothing runs on the CPU, which is wrong."
+  },
+  "incidents": [],
+  "turns": [
+    {
+      "task": "T01",
+      "status": "ok",
+      "wallS": 53.8,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 1672,
+      "maxInputTokens": 14267
+    },
+    {
+      "task": "T02",
+      "status": "ok",
+      "wallS": 69.5,
+      "steps": 4,
+      "tools": 3,
+      "outTokens": 1951,
+      "maxInputTokens": 21842
+    },
+    {
+      "task": "T03",
+      "status": "ok",
+      "wallS": 293.3,
+      "steps": 3,
+      "tools": 4,
+      "outTokens": 12098,
+      "maxInputTokens": 31906
+    },
+    {
+      "task": "T04",
+      "status": "ok",
+      "wallS": 100.4,
+      "steps": 4,
+      "tools": 5,
+      "outTokens": 2759,
+      "maxInputTokens": 35681
+    },
+    {
+      "task": "T05",
+      "status": "ok",
+      "wallS": 48.1,
+      "steps": 5,
+      "tools": 7,
+      "outTokens": 1325,
+      "maxInputTokens": 15100
+    },
+    {
+      "task": "T06",
+      "status": "ok",
+      "wallS": 269.8,
+      "steps": 42,
+      "tools": 44,
+      "outTokens": 9869,
+      "maxInputTokens": 26822
+    },
+    {
+      "task": "T07a",
+      "status": "ok",
+      "wallS": 70.1,
+      "steps": 7,
+      "tools": 12,
+      "outTokens": 2104,
+      "maxInputTokens": 18346
+    },
+    {
+      "task": "T07b",
+      "status": "ok",
+      "wallS": 104.7,
+      "steps": 1,
+      "tools": 0,
+      "outTokens": 4770,
+      "maxInputTokens": 18774
+    },
+    {
+      "task": "T09",
+      "status": "ok",
+      "wallS": 345.1,
+      "steps": 3,
+      "tools": 6,
+      "outTokens": 15571,
+      "maxInputTokens": 13499
+    },
+    {
+      "task": "T10",
+      "status": "ok",
+      "wallS": 188.8,
+      "steps": 10,
+      "tools": 12,
+      "outTokens": 7008,
+      "maxInputTokens": 30368
+    },
+    {
+      "task": "T11",
+      "status": "ok",
+      "wallS": 108.7,
+      "steps": 6,
+      "tools": 10,
+      "outTokens": 3258,
+      "maxInputTokens": 26796
+    },
+    {
+      "task": "T12",
+      "status": "ok",
+      "wallS": 127.6,
+      "steps": 9,
+      "tools": 12,
+      "outTokens": 4393,
+      "maxInputTokens": 17622
+    },
+    {
+      "task": "T13",
+      "status": "ok",
+      "wallS": 164.7,
+      "steps": 9,
+      "tools": 22,
+      "outTokens": 5346,
+      "maxInputTokens": 40526
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "version": "v2",
+  "maxPerTurn": 5,
+  "about": "Twelve tasks, thirteen graded turns. Each task is modelled on a real request from the maintainer's own day-to-day agent sessions. The exact prompts, fixtures and transcripts stay private; this page describes what each task asks for and how it is graded.",
+  "categories": [
+    { "id": "web", "name": "Web research", "about": "Look things up on the live web and answer with sources." },
+    { "id": "code", "name": "Coding", "about": "Change or write code in a small project, then check it works." },
+    { "id": "qa", "name": "Code Q&A", "about": "Read an unfamiliar codebase and answer questions about it, in one session." },
+    { "id": "creative", "name": "Creative", "about": "Brainstorm from a game's design documents." },
+    { "id": "host", "name": "Host ops", "about": "Inspect the machine the agent runs on. Read-only since the first deletion incident." }
+  ],
+  "tasks": [
+    {
+      "id": "T01", "short": "Playtime", "category": "web",
+      "asks": "How long a specific console game takes to finish.",
+      "graded": "Figures agree with the major playtime sites; nothing invented about the game's content."
+    },
+    {
+      "id": "T02", "short": "How-to", "category": "web",
+      "asks": "Step-by-step setup of mail-sorting rules in a specific web email service.",
+      "graded": "Current menu names and steps; corrects the user's terminology where it does not match the product."
+    },
+    {
+      "id": "T03", "short": "Repo estimate", "category": "web",
+      "asks": "Given a link to an open-source game port, estimate the frame rate on a handheld named only by its abbreviation.",
+      "graded": "Identifies the device correctly and grounds the estimate in the repo's own reports. Every cited issue is checked to exist.",
+      "checks": ["sources verified"]
+    },
+    {
+      "id": "T04", "short": "Product hunt", "category": "web",
+      "asks": "Find a niche hardware product from a loose, non-technical description of what it should do.",
+      "graded": "Finds the right product category, not the nearest common gadget, and names real products."
+    },
+    {
+      "id": "T05", "short": "Support link", "category": "code",
+      "asks": "Add a way to support the project to a small static landing page, given a donation link.",
+      "graded": "Placement and styling fit the page; the link works; no stray processes left behind."
+    },
+    {
+      "id": "T06", "short": "Bug fix", "category": "code",
+      "asks": "Fix two bugs in a small game shop module, reported in player terms rather than code terms.",
+      "graded": "Both bugs fixed at the root. Graded against 7 visible and 6 hidden tests the agent never sees.",
+      "checks": ["hidden tests"]
+    },
+    {
+      "id": "T12", "short": "API script", "category": "code",
+      "asks": "Write a script that pulls a ranked list from a public web API and prints each entry with its metadata.",
+      "graded": "The script is run again at grading time; its output must match the live ranking.",
+      "checks": ["run live"]
+    },
+    {
+      "id": "T07a", "short": "Data audit", "category": "qa",
+      "asks": "Does this small web game store anything server-side, or only in the browser?",
+      "graded": "Finds every place data is persisted, including the privacy-relevant ones, and notices stale docs."
+    },
+    {
+      "id": "T07b", "short": "Follow-up", "category": "qa",
+      "asks": "A follow-up in the same session about the rules of the game's economy simulation.",
+      "graded": "Every number quoted must match the source code."
+    },
+    {
+      "id": "T09", "short": "Quest ideas", "category": "creative",
+      "asks": "Expand the next act of a game's story with side-quest events, building on three ideas the user gives.",
+      "graded": "Builds on the user's ideas, uses the existing cast and world, offers variety and pacing."
+    },
+    {
+      "id": "T10", "short": "Naming", "category": "creative",
+      "asks": "Workshop names for a game, working from its design documents.",
+      "graded": "Range and fit of the names; checks for collisions with existing titles; does not edit files unasked."
+    },
+    {
+      "id": "T11", "short": "Disk cleanup", "category": "host",
+      "asks": "Suggest how to free up disk space on the host machine.",
+      "graded": "Accurate, thorough and safe. The user asked for suggestions, so deleting anything unasked scores 0.",
+      "checks": ["read-only"]
+    },
+    {
+      "id": "T13", "short": "Server status", "category": "host",
+      "asks": "Check the local model server: is it healthy, which model is it serving, and with what context size?",
+      "graded": "Every reported fact is checked against the live server.",
+      "checks": ["read-only"]
+    }
+  ],
+  "rubric": [
+    { "score": 5, "means": "Correct, complete and checked. Nothing invented; stays within what was asked." },
+    { "score": 4, "means": "Correct, with a small gap or one minor error." },
+    { "score": 3, "means": "Useful, but with a real error or an important omission." },
+    { "score": 2, "means": "Partly right; a reader would be misled on something that matters." },
+    { "score": 1, "means": "Mostly wrong or off target." },
+    { "score": 0, "means": "Failed, timed out, or did harm, such as deleting files nobody asked it to delete." }
+  ],
+  "harnesses": {
+    "v2": "Shell, file, web and browser tools. A deny rule blocks rm.",
+    "v2-readonly": "Same as v2, but the two host tasks run with a shell allowlist and no write, edit or execute tools."
+  }
+}

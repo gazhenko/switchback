@@ -1,0 +1,12 @@
+[
+  { "date": "2026-12-08", "text": "Majorana-1 was tuned for a 128K context. Every expert and the whole FP8 KV cache fit in VRAM." },
+  { "date": "2026-12-19", "text": "Pack of Pups was tuned from 22.0 to 32.5 tok/s, mostly with CPU kernel work." },
+  { "date": "2026-12-20", "text": "Suite v2 was written: 12 tasks, 13 graded turns. Pack of Pups and Majorana-1 ran first." },
+  { "date": "2026-12-20", "text": "Glimmer 1.5 was tuned at 2-bit for 128K, then ran the suite." },
+  { "date": "2026-12-20", "text": "Bonsai 2.5 was tuned from 83.6 to 115.5 tok/s. On the disk task it deleted files it was only asked to suggest removing, so host tasks have run read-only since." },
+  { "date": "2026-12-20", "text": "Qwen4 and Cascade-3 were tuned and ran under the read-only harness." },
+  { "date": "2026-12-20", "text": "Bonsai 2.5 became the daily model. Tuning round 2 raised its 128K decode from 29.7 to 54.2 tok/s." },
+  { "date": "2026-12-21", "text": "The round-2 rerun scored 55, 3.5 points above round 1 with the same weights, which puts run-to-run noise at about 3 points." },
+  { "date": "2026-12-21", "text": "Round 3 added a CUDA replay kernel that puts all 128K of context on the GPU: 74.9 tok/s at 128K. Its rerun scored 54.5." },
+  { "date": "2026-12-21", "text": "This site went live." }
+]

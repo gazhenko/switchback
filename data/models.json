@@ -1,0 +1,137 @@
+[
+  {
+    "id": "bonsai-2.5",
+    "name": "Ternary Bonsai 2.5",
+    "short": "Bonsai 2.5",
+    "maker": "PrismML",
+    "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "architecture": "27B dense, hybrid attention with a gated delta net",
+    "weights": "PTQ1_0 ternary, 1.75 bits per weight. This is the released format, so nothing was re-quantized.",
+    "runtime": "PrismML's llama.cpp fork, plus three CUDA patches made during tuning",
+    "context": "128K tokens, 4-bit KV cache, all of it on the GPU since round 3",
+    "vramPeakGiB": 8.35,
+    "decode": { "baseline": 83.6, "tuned": 115.2, "ceiling": 177, "baselineNote": "plain decoding, before speculative decoding was turned on" },
+    "prefill": { "4K": 1043, "16K": 1157 },
+    "tuning": [
+      "A one-line flash-attention dispatch fix so Ampere cards take the fast decode path.",
+      "Built-in multi-token prediction with one draft token: 1.67 tokens per step in benchmarks.",
+      "A 4-bit KV cache, with cells that do not fit in VRAM held in system RAM.",
+      "Round 2: a faster ternary mat-vec kernel for 3–4 columns, and smaller compute buffers to free VRAM.",
+      "Round 3: rollback by replay for the recurrent state, so the buffer shrank from 299 to 160 MiB and all 131,072 context cells fit on the GPU."
+    ],
+    "limits": "Short-prompt time to first token is ~240 ms, mostly spent copying context checkpoints. At 128K, decode is now bound by attention.",
+    "rounds": [
+      { "label": "round 1", "gpuCells": 102400, "points": [[0, 115.9], [31.6, 95.7], [63.1, 86.7], [100.6, 78.8], [128.7, 29.7]] },
+      { "label": "round 2", "gpuCells": 120832, "points": [[0, 115.3], [31.6, 95.9], [63.1, 86.9], [100.6, 77.1], [128.7, 54.2]] },
+      { "label": "round 3", "gpuCells": 131072, "points": [[0, 115.2], [31.6, 98.9], [63.1, 89.1], [100.6, 79.7], [128.7, 74.9]] }
+    ]
+  },
+  {
+    "id": "qwen4-35b-a3b",
+    "name": "Qwen4 35B-A3B",
+    "short": "Qwen4",
+    "maker": "Qwen",
+    "source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+    "architecture": "35B mixture of experts, ~3B active per token",
+    "weights": "UD-Q3_K_XL, Unsloth's dynamic 3-bit quant. This is a lossy trade, picked from Unsloth's KLD table.",
+    "runtime": "Upstream llama.cpp",
+    "context": "128K tokens, 4-bit KV cache",
+    "vramPeakGiB": 8.30,
+    "decode": { "baseline": 36.6, "tuned": 50.6, "ceiling": null },
+    "prefill": { "4K": 1418, "16K": 1605 },
+    "tuning": [
+      "Experts that don't fit on the GPU live in pinned system RAM.",
+      "A static placement of 11 expert layers on the GPU.",
+      "A 240 MiB GPU cache for hot experts, with half of the misses computed on the CPU.",
+      "Larger prefill batches: prefill up 117% at 4K."
+    ],
+    "limits": "The server holds 14–16 GB of RAM. During the suite it pushed free memory below the 8 GiB desktop budget for about 9.5 minutes.",
+    "rounds": []
+  },
+  {
+    "id": "majorana-1",
+    "name": "Majorana-1",
+    "short": "Majorana-1",
+    "maker": "Syzygy Research",
+    "source": "https://huggingface.co/SyzygyResearch/Majorana-1",
+    "architecture": "Mixture of experts built on Inkling-2-Mini",
+    "weights": "1.716 bits per weight, as a native packed trellis. The output head is NVFP4, a labelled lossy trade (mean KL 0.012 against a Q8_0 reference).",
+    "runtime": "A custom CUDA backend in a fork of Project Maya",
+    "context": "128K tokens, FP8 KV cache, all of it on the GPU",
+    "vramPeakGiB": 8.27,
+    "decode": { "baseline": 33.2, "tuned": 77.6, "ceiling": null, "baselineNote": "first working build, 32K context" },
+    "prefill": { "16K": 1845, "64K": 1685 },
+    "tuning": [
+      "Tensor-core prefill kernels: 7.6 times faster prefill.",
+      "A hybrid of a custom decode kernel and cuBLAS for wider batches.",
+      "Trimmed and aliased scratch buffers to make room for a full 128K FP8 KV cache.",
+      "A session cache in RAM: resuming an 18.9K-token conversation drops from 12.8 s to 0.25 s."
+    ],
+    "limits": "Decode falls to 58 tok/s at 120K. In agent use it averaged ~68 tok/s.",
+    "rounds": []
+  },
+  {
+    "id": "glimmer-1.5",
+    "name": "Muse Glimmer 1.5 30B",
+    "short": "Glimmer 1.5",
+    "maker": "meta-models",
+    "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "architecture": "27.9B dense (plus a 1.8B vision tower, unused here)",
+    "weights": "IQ2_XXS, re-quantized from BF16. This is a lossy trade: KLD 0.43 against the released 4-bit QAD weights.",
+    "runtime": "Upstream llama.cpp with a quantized-KV patch",
+    "context": "128K tokens, 4-bit global and 8-bit sliding-window KV",
+    "vramPeakGiB": 8.58,
+    "decode": { "baseline": 18.0, "tuned": 32.3, "ceiling": 80, "baselineNote": "IQ2_XXS with the settings tuned for the 4-bit build" },
+    "prefill": { "4K": 1163, "16K": 1144 },
+    "tuning": [
+      "Quantized KV and a smaller compute buffer freed ~0.7 GB of VRAM for weights.",
+      "The owner raised the VRAM budget for this model from 8.4 to 8.7 GiB.",
+      "At 64K it fits entirely on the GPU (51.6 tok/s). At 128K, 368 MB of FFN weights go back to the CPU."
+    ],
+    "limits": "The 2-bit quant costs quality, and 128K costs 37% of short-context speed. In agent use it averaged ~28 tok/s.",
+    "rounds": []
+  },
+  {
+    "id": "cascade-3",
+    "name": "Nemotron-Labs Cascade-3 30B-A3B",
+    "short": "Cascade-3",
+    "maker": "NVIDIA",
+    "source": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+    "architecture": "30B hybrid Mamba-transformer mixture of experts, ~3B active",
+    "weights": "IQ4_NL community quant. This is a lossy trade, measured against our own Q8_0.",
+    "runtime": "Upstream llama.cpp",
+    "context": "128K tokens, f16 KV cache",
+    "vramPeakGiB": 8.38,
+    "decode": { "baseline": 36.0, "tuned": 50.1, "ceiling": null },
+    "prefill": { "4K": 1201, "16K": 1523 },
+    "tuning": [
+      "7 of 23 expert blocks on the GPU; the rest streams from DDR4.",
+      "A GPU expert cache, with 65% of the misses computed on the CPU: +30% decode.",
+      "Prefill batch of 1024: +50–60% prefill.",
+      "Sampling on the backend: +4–5%."
+    ],
+    "limits": "It starts slowly (39 s) and loops near a full 128K context.",
+    "rounds": []
+  },
+  {
+    "id": "pack-of-pups",
+    "name": "Pack of Pups",
+    "short": "Pack of Pups",
+    "maker": "LoyalAI",
+    "source": "https://huggingface.co/LoyalAI/Pack-of-Pups",
+    "architecture": "Mixture of experts",
+    "weights": "PTQ1_S, rebuilt locally with a community conversion patch",
+    "runtime": "PrismML's llama.cpp fork, plus the PTQ1_S patch and two CPU kernel commits",
+    "context": "128K tokens (stable at 124K)",
+    "vramPeakGiB": 8.28,
+    "decode": { "baseline": 22.0, "tuned": 32.5, "ceiling": 50 },
+    "prefill": { "4K": 533, "16K": 617 },
+    "tuning": [
+      "A gather-free CPU kernel for the experts, bit-identical to the original.",
+      "Expert weights in pinned host memory.",
+      "Seven pinned CPU threads, leaving one core for the desktop."
+    ],
+    "limits": "Its reasoning loops until it hits the output cap. With the experts on the CPU, this engine tops out at about 50 tok/s.",
+    "rounds": []
+  }
+]
