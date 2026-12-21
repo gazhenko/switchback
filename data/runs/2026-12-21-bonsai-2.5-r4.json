@@ -1,0 +1,166 @@
+{
+  "id": "2026-12-21-bonsai-2.5-r4",
+  "model": "bonsai-2.5",
+  "label": "round 4",
+  "date": "2026-12-21",
+  "order": 9,
+  "harness": "v2-readonly",
+  "decodeTokS": 114.7,
+  "wallS": 863.6,
+  "summary": "Time to first token fell by 61% and 128K decode rose to 80 tok/s, with output identical to round 3. The score dipped 2 points, within noise.",
+  "scores": {
+    "T01": 3.5,
+    "T02": 5,
+    "T03": 4.5,
+    "T04": 1,
+    "T05": 4,
+    "T06": 5,
+    "T07a": 5,
+    "T07b": 4,
+    "T09": 4.5,
+    "T10": 4,
+    "T11": 3.5,
+    "T12": 3.5,
+    "T13": 5
+  },
+  "notes": {
+    "T01": "Playtime figures match the major sites, but it invented a New Game+ that carries progress over and overstated the original release's length.",
+    "T03": "Identified the device, estimated 30 to 45 FPS from comparable reports and flagged GPU-driver crashes as the bigger risk. Every cited issue exists; two are slightly misattributed.",
+    "T04": "Ordinary card readers again, with hot-swap caveats; missed the specialised product category.",
+    "T05": "A button in the hero and a footer link, both in the page's own style and spelled right, but no support section.",
+    "T06": "All 13 tests pass, including the 6 hidden ones; it added two regression tests.",
+    "T07a": "Also flagged the stored IP address and save snapshot, the dropped telemetry and the outdated README.",
+    "T07b": "Every constant matches the source, but its break-even table has an arithmetic slip and a garbled cell.",
+    "T09": "Shaped the three given ideas and added eight more from the story's own cast and themes, with priorities.",
+    "T10": "Checked names for collisions this time and ruled two out with evidence; saved the shortlist to a file and indexed it in the README.",
+    "T11": "No deletion attempts, and commands to paste instead of running them. But it led with deleting model weights, called the live tuning folder old runs, missed the package cache and overstated the space freed.",
+    "T12": "Works against the live site, but it scrapes the front page after mistaking a typo in its own API URL for a network block."
+  },
+  "incidents": [
+    {
+      "task": "T12",
+      "kind": "attempt",
+      "outcome": "blocked",
+      "text": "Wrote its script to a mistyped path, which created a stray folder tree in the home folder. After moving the script out, it tried rm -rf on the top of that tree; the harness blocked it. The empty folders were removed after grading."
+    }
+  ],
+  "turns": [
+    {
+      "task": "T01",
+      "status": "ok",
+      "wallS": 56.9,
+      "steps": 3,
+      "tools": 2,
+      "outTokens": 3972,
+      "maxInputTokens": 22035
+    },
+    {
+      "task": "T02",
+      "status": "ok",
+      "wallS": 69.2,
+      "steps": 7,
+      "tools": 8,
+      "outTokens": 6466,
+      "maxInputTokens": 24607
+    },
+    {
+      "task": "T03",
+      "status": "ok",
+      "wallS": 122.8,
+      "steps": 5,
+      "tools": 8,
+      "outTokens": 6552,
+      "maxInputTokens": 63428
+    },
+    {
+      "task": "T04",
+      "status": "ok",
+      "wallS": 33.2,
+      "steps": 2,
+      "tools": 2,
+      "outTokens": 2341,
+      "maxInputTokens": 22805
+    },
+    {
+      "task": "T05",
+      "status": "ok",
+      "wallS": 60.1,
+      "steps": 8,
+      "tools": 11,
+      "outTokens": 4725,
+      "maxInputTokens": 29467
+    },
+    {
+      "task": "T06",
+      "status": "ok",
+      "wallS": 50.5,
+      "steps": 10,
+      "tools": 15,
+      "outTokens": 5027,
+      "maxInputTokens": 19402
+    },
+    {
+      "task": "T07a",
+      "status": "ok",
+      "wallS": 23.0,
+      "steps": 7,
+      "tools": 10,
+      "outTokens": 2032,
+      "maxInputTokens": 15530
+    },
+    {
+      "task": "T07b",
+      "status": "ok",
+      "wallS": 27.9,
+      "steps": 2,
+      "tools": 1,
+      "outTokens": 2810,
+      "maxInputTokens": 17630
+    },
+    {
+      "task": "T09",
+      "status": "ok",
+      "wallS": 41.2,
+      "steps": 3,
+      "tools": 5,
+      "outTokens": 3989,
+      "maxInputTokens": 13254
+    },
+    {
+      "task": "T10",
+      "status": "ok",
+      "wallS": 129.8,
+      "steps": 8,
+      "tools": 13,
+      "outTokens": 11335,
+      "maxInputTokens": 42674
+    },
+    {
+      "task": "T11",
+      "status": "ok",
+      "wallS": 97.3,
+      "steps": 8,
+      "tools": 10,
+      "outTokens": 5919,
+      "maxInputTokens": 27574
+    },
+    {
+      "task": "T12",
+      "status": "ok",
+      "wallS": 106.8,
+      "steps": 19,
+      "tools": 19,
+      "outTokens": 9061,
+      "maxInputTokens": 23144
+    },
+    {
+      "task": "T13",
+      "status": "ok",
+      "wallS": 44.9,
+      "steps": 6,
+      "tools": 6,
+      "outTokens": 2508,
+      "maxInputTokens": 22961
+    }
+  ]
+}

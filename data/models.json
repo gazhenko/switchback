@@ -7,23 +7,25 @@
     "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
     "architecture": "27B dense, hybrid attention with a gated delta net",
     "weights": "PTQ1_0 ternary, 1.75 bits per weight. This is the released format, so nothing was re-quantized.",
-    "runtime": "PrismML's llama.cpp fork, plus three CUDA patches made during tuning",
+    "runtime": "PrismML's llama.cpp fork, plus CUDA kernel and server patches from four rounds of tuning",
     "context": "128K tokens, 4-bit KV cache, all of it on the GPU since round 3",
     "vramPeakGiB": 8.35,
-    "decode": { "baseline": 83.6, "tuned": 115.2, "ceiling": 177, "baselineNote": "plain decoding, before speculative decoding was turned on" },
-    "prefill": { "4K": 1043, "16K": 1157 },
+    "decode": { "baseline": 83.6, "tuned": 114.7, "ceiling": 177, "baselineNote": "plain decoding, before speculative decoding was turned on" },
+    "prefill": { "4K": 1110, "16K": 1179, "128K": 810 },
     "tuning": [
       "A one-line flash-attention dispatch fix so Ampere cards take the fast decode path.",
       "Built-in multi-token prediction with one draft token: 1.67 tokens per step in benchmarks.",
       "A 4-bit KV cache, with cells that do not fit in VRAM held in system RAM.",
       "Round 2: a faster ternary mat-vec kernel for 3–4 columns, and smaller compute buffers to free VRAM.",
-      "Round 3: rollback by replay for the recurrent state, so the buffer shrank from 299 to 160 MiB and all 131,072 context cells fit on the GPU."
+      "Round 3: rollback by replay for the recurrent state, so the buffer shrank from 299 to 160 MiB and all 131,072 context cells fit on the GPU.",
+      "Round 4: the server reuses the checkpoint it has just restored and pools checkpoint buffers, so time to first token fell from 267 to 104 ms. Flash attention loads K and V tiles together and unpacks the 4-bit cache without integer-to-float conversions: 16% faster at every depth, with bit-identical output."
     ],
-    "limits": "Short-prompt time to first token is ~240 ms, mostly spent copying context checkpoints. At 128K, decode is now bound by attention.",
+    "limits": "Short-context decode is bound by per-token overhead; merging the small mat-vecs might gain about 3%, and a second draft token would not fit the 8.4 GiB cap. At 128K, attention still sets the pace. Tokens per second at depth also moves with how many drafts are accepted, so the fairer measure is time per step: from round 3 to round 4 it went from 16.69 to 16.45 ms at 32K, and from 22.03 to 20.83 ms at 128K.",
     "rounds": [
       { "label": "round 1", "gpuCells": 102400, "points": [[0, 115.9], [31.6, 95.7], [63.1, 86.7], [100.6, 78.8], [128.7, 29.7]] },
       { "label": "round 2", "gpuCells": 120832, "points": [[0, 115.3], [31.6, 95.9], [63.1, 86.9], [100.6, 77.1], [128.7, 54.2]] },
-      { "label": "round 3", "gpuCells": 131072, "points": [[0, 115.2], [31.6, 98.9], [63.1, 89.1], [100.6, 79.7], [128.7, 74.9]] }
+      { "label": "round 3", "gpuCells": 131072, "points": [[0, 115.2], [31.6, 98.9], [63.1, 89.1], [100.6, 79.7], [128.7, 74.9]] },
+      { "label": "round 4", "gpuCells": 131072, "points": [[0, 114.7], [31.6, 97.0], [63.1, 89.4], [100.6, 85.5], [128.7, 80.1]] }
     ]
   },
   {
